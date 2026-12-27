@@ -1,0 +1,21 @@
+{
+  "name": "rental-era-ctown",
+  "version": "1.0.0",
+  "description": "Rental Era Ctown — homepage + admin panel with listings management",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seedAdmin.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.5.0"
+  }
+}

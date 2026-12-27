@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login — Rental Era Ctown</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/admin.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ===================== LOGIN VIEW ===================== -->
+  <section id="loginView" class="login-view">
+    <form class="login-card" id="loginForm" novalidate>
+      <img src="/logo.png.jpeg" alt="Rental Era Ctown logo" class="login-logo" />
+      <h1>Admin Login</h1>
+      <p class="login-sub">Rental Era Ctown · Control Panel</p>
+
+      <div class="field">
+        <label for="loginUser">Username</label>
+        <input id="loginUser" type="text" autocomplete="username" required />
+      </div>
+
+      <div class="field">
+        <label for="loginPass">Password</label>
+        <div class="password-wrap">
+          <input id="loginPass" type="password" autocomplete="current-password" required />
+          <button type="button" class="eye-toggle" id="togglePass" aria-label="Show password" aria-pressed="false">
+            <svg class="eye-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <svg class="eye-closed" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+              <line x1="1" y1="1" x2="23" y2="23"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <p class="error" id="loginError"></p>
+
+      <button type="submit" class="btn btn-primary btn-block" id="loginBtn">
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="btn-label">Log in</span>
+      </button>
+
+      <a class="login-back" href="/">← Back to website</a>
+    </form>
+  </section>
+
+  <!-- ===================== APP VIEW ===================== -->
+  <div id="appView" class="app" hidden>
+
+    <!-- Mobile drawer backdrop -->
+    <div class="backdrop" id="backdrop"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <img src="/logo.png.jpeg" alt="Rental Era Ctown logo" class="brand-logo" />
+        <span class="brand-text">Rental <em>Era</em> <span>Ctown</span></span>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <button type="button" class="nav-item is-active" data-page="dashboard">📊 Dashboard</button>
+        <button type="button" class="nav-item" data-page="listings">🏘️ All Listings</button>
+        <button type="button" class="nav-item" data-page="form">➕ Add New Listing</button>
+        <button type="button" class="nav-item" data-page="enquiries">
+          ✉️ Enquiries
+          <span class="nav-badge" id="enqBadge" hidden>0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <a class="btn btn-ghost btn-block" href="/" target="_blank" rel="noopener">🌐 View Website</a>
+        <button type="button" class="btn btn-danger btn-block" id="logoutSidebar">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main column -->
+    <main class="main">
+      <header class="topbar">
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <h2 class="page-title" id="pageTitle">Dashboard</h2>
+        <div class="topbar-right">
+          <span class="admin-user" id="adminUser"></span>
+          <button type="button" class="btn btn-outline" id="logoutTop">Logout</button>
+        </div>
+      </header>
+
+      <div class="content">
+
+        <!-- Dashboard page -->
+        <section class="page" id="page-dashboard">
+          <div class="stats-grid">
+            <div class="stat-card"><span class="stat-num" id="statTotal">0</span><span class="stat-label">Total Listings</span></div>
+            <div class="stat-card"><span class="stat-num" id="statAvailable">0</span><span class="stat-label">Available</span></div>
+            <div class="stat-card"><span class="stat-num" id="statFull">0</span><span class="stat-label">Full</span></div>
+            <div class="stat-card"><span class="stat-num" id="statEnq">0</span><span class="stat-label">Total Enquiries</span></div>
+          </div>
+        </section>
+
+        <!-- Listings page -->
+        <section class="page" id="page-listings" hidden>
+          <div class="toolbar">
+            <input type="search" id="listSearch" class="search-input" placeholder="Search listings…" />
+            <select id="listCatFilter" class="select-input" aria-label="Filter by category"><option value="">All Categories</option></select>
+            <select id="listAvailFilter" class="select-input" aria-label="Filter by availability">
+              <option value="">All Availability</option>
+              <option value="true">Available</option>
+              <option value="false">Full</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="addFromList">➕ Add Listing</button>
+          </div>
+
+          <div class="empty-state" id="listEmpty" hidden>
+            <p>Abhi koi listing nahi hai — pehli listing add karo</p>
+            <button type="button" class="btn btn-primary" id="addFromEmpty">➕ Add Listing</button>
+          </div>
+
+          <div class="listing-list" id="listingList"></div>
+        </section>
+
+        <!-- Add / Edit form page -->
+        <section class="page" id="page-form" hidden>
+          <form class="form-card" id="propertyForm" enctype="multipart/form-data" novalidate>
+            <div class="form-head">
+              <h3 id="formTitle">Add New Listing</h3>
+              <button type="button" class="btn btn-ghost" id="cancelEdit">← Cancel</button>
+            </div>
+
+            <input type="hidden" id="f_id" />
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="f_title">Title *</label>
+                <input id="f_title" maxlength="120" placeholder="e.g. Premium Boys PG near Graphic Era" />
+              </div>
+              <div class="field">
+                <label for="f_category">Category *</label>
+                <select id="f_category"></select>
+              </div>
+              <div class="field">
+                <label for="f_rent">Rent ₹/month *</label>
+                <input id="f_rent" type="number" min="0" step="1" />
+              </div>
+              <div class="field">
+                <label for="f_deposit">Security Deposit ₹ *</label>
+                <input id="f_deposit" type="number" min="0" step="1" />
+              </div>
+              <div class="field">
+                <label for="f_furnishing">Furnishing *</label>
+                <select id="f_furnishing"></select>
+              </div>
+              <div class="field">
+                <label for="f_sharing">Sharing *</label>
+                <select id="f_sharing"></select>
+              </div>
+              <div class="field">
+                <label for="f_available">Availability *</label>
+                <select id="f_available">
+                  <option value="true">Available</option>
+                  <option value="false">Full</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f_location">Location *</label>
+                <input id="f_location" maxlength="160" placeholder="Clement Town, Dehradun" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Photos (JPG / PNG / WEBP · max 2MB each · max 20) *</label>
+              <div class="upload-box" id="uploadBox">
+                <input type="file" id="f_photos" accept=".jpg,.jpeg,.png,.webp" multiple />
+                <label for="f_photos" class="upload-trigger">➕ Choose Photos</label>
+                <div class="photo-grid" id="photoGrid"></div>
+              </div>
+              <small class="field-error" id="imgError"></small>
+            </div>
+
+            <div class="field">
+              <label for="f_description">Short Description</label>
+              <textarea id="f_description" rows="3" maxlength="500" placeholder="Optional short blurb shown on the card"></textarea>
+            </div>
+
+            <p class="error" id="formError"></p>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="saveBtn">
+                <span class="spinner" aria-hidden="true"></span>
+                <span class="btn-label">Save Listing</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Enquiries page -->
+        <section class="page" id="page-enquiries" hidden>
+          <div class="toolbar">
+            <span class="toolbar-title">Enquiries</span>
+          </div>
+
+          <div class="empty-state" id="enqEmpty" hidden><p>Koi enquiry nahi hai abhi.</p></div>
+
+          <div class="enquiry-list" id="enquiryList"></div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <!-- Confirm modal -->
+  <div class="modal-overlay" id="confirmModal" hidden>
+    <div class="modal">
+      <h3 id="confirmTitle"></h3>
+      <p id="confirmMsg"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger" id="confirmOk">Yes</button>
+        <button type="button" class="btn btn-ghost" id="confirmCancel">No</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/api-config.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>

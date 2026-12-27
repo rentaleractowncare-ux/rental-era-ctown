@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Refund &amp; Cancellation | Rental Era Ctown</title>
+  <meta name="description" content="Refund and cancellation policy for Rental Era Ctown services in Dehradun, Uttarakhand. Read before booking our assistance services." />
+  <meta name="theme-color" content="#f97316" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="../index.html" class="brand">
+        <span class="brand-text">
+          <span class="brand-name">Rental <em>Era</em> <span>Ctown</span></span>
+          <span class="brand-tagline">Your Property, Our Priority!</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" id="siteNav" aria-label="Main navigation">
+        <ul>
+          <li><a href="../index.html#home">Home</a></li>
+          <li><a href="../index.html#categories">Categories</a></li>
+          <li><a href="../index.html#properties">Properties</a></li>
+          <li><a href="../index.html#reviews">Reviews</a></li>
+          <li><a href="terms.html">Legal</a></li>
+          <li><a href="../index.html#contact">Contact</a></li>
+        </ul>
+        <a href="https://wa.me/918534960728" target="_blank" rel="noopener" class="btn btn-whatsapp nav-whatsapp">WhatsApp</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="https://wa.me/918534960728" target="_blank" rel="noopener" class="btn btn-whatsapp header-whatsapp">💬 WhatsApp</a>
+        <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="siteNav">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="padding: 3rem 1.25rem 2.5rem;">
+      <div class="container hero-inner">
+        <p class="hero-eyebrow">Rental Era Ctown · Legal</p>
+        <h1>Refund &amp; Cancellation</h1>
+        <p class="hero-sub">Understand how refunds and cancellations are handled for our services.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container page-wrap">
+        <p class="page-updated">Last updated: [Date to be filled]</p>
+
+        <h2>1. Holding Amount</h2>
+        <p>Isse room booking proceed karne ke liye <strong>₹500 / ₹1,000</strong> holding amount required hai.</p>
+        <p>Exact property location and address holding amount receive hone ke baad hi share kiya jayega.</p>
+
+        <h2>2. Refund Policy</h2>
+        <p>Final confirmation se pehle agar aap proceed na karein, holding amount <strong>fully refund</strong> hoga.</p>
+
+        <h2>3. Brokerage Adjustment</h2>
+        <p>Room finalize hone par holding amount <strong>brokerage me adjust</strong> ho jayega.</p>
+
+        <h2>4. Brokerage Charges</h2>
+        <p>50% of one month's rent, one-time payment only.</p>
+
+        <h2>5. Cancellation Policy</h2>
+        <p>Room finalize aur confirm hone ke baad cancellation par holding amount <strong>forfeit</strong> hoga, koi refund nahi milega.</p>
+
+        <h2>6. Contact</h2>
+        <p>For refund questions, contact us on WhatsApp: <a href="https://wa.me/918534960728" target="_blank" rel="noopener" style="color: var(--orange); font-weight: 600;">+91 85349 60728</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <p class="brand">Rental <em>Era</em> Ctown</p>
+        <p>Your Property, Our Priority!</p>
+        <p>Clement Town, Dehradun,</p>
+        <p>Uttarakhand, India</p>
+      </div>
+      <div class="footer-col">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="../index.html#categories">Categories</a></li>
+          <li><a href="../index.html#properties">Properties</a></li>
+          <li><a href="../index.html#contact">Enquiry</a></li>
+          <li><a href="../index.html#reviews">Reviews</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Contact</h3>
+        <ul>
+          <li><a href="https://wa.me/918534960728" target="_blank" rel="noopener">WhatsApp: +91 85349 60728</a></li>
+          <li><a href="https://www.google.com/maps" target="_blank" rel="noopener">Google Reviews</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Legal</h3>
+        <ul>
+          <li><a href="terms.html">Terms of Service</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="refund.html" aria-current="page">Refund &amp; Cancellation</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom container">
+      <p>&copy; <span id="year"></span> Rental Era Ctown. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    const yearEl = document.getElementById('year');
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+    const toggle = document.getElementById('navToggle');
+    const nav = document.getElementById('siteNav');
+    if (toggle && nav) {
+      toggle.addEventListener('click', () => {
+        const open = nav.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', String(open));
+      });
+    }
+  </script>
+</body>
+</html>
