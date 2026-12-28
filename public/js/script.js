@@ -15,6 +15,17 @@
   const apiBase = (window.API_BASE_URL || "").replace(/\/$/, "");
   let allProperties = [];
 
+  // Uploaded photos are stored as origin-relative "/uploads/..." paths on the
+  // backend. The homepage may live on a different origin (Vercel) than the
+  // backend (Render), so we must prefix every relative media path with the
+  // API base URL for the image to load. Absolute URLs pass through unchanged.
+  function mediaUrl(src) {
+    if (!src) return "";
+    if (/^https?:\/\//i.test(src)) return src;
+    if (src.startsWith("/uploads/")) return apiBase + src;
+    return src;
+  }
+
   // Load listings from the backend API (GET /api/properties).
   async function loadProperties() {
     try {
@@ -128,7 +139,7 @@
 
   function buildCard(p) {
     const photos = getPhotos(p);
-    const cover = photos[0] || "";
+    const cover = mediaUrl(photos[0] || "");
     const mediaImg = cover
       ? `<img src="${escapeHtml(cover)}" alt="${escapeHtml(p.title)}" loading="lazy" />`
       : `<div class="media-fallback" aria-hidden="true">🏠</div>`;
@@ -243,12 +254,12 @@
     const el = $("#detailThumbs");
     el.innerHTML = detailPhotos.map((src, i) => `
       <button type="button" class="d-thumb ${i === detailIdx ? "is-active" : ""}" data-idx="${i}">
-        <img src="${escapeHtml(src)}" alt="Thumbnail ${i + 1}" loading="lazy" />
+        <img src="${escapeHtml(mediaUrl(src))}" alt="Thumbnail ${i + 1}" loading="lazy" />
       </button>`).join("");
   }
 
   function showDetailPhoto() {
-    const src = detailPhotos[detailIdx] || "";
+    const src = mediaUrl(detailPhotos[detailIdx] || "");
     $("#detailMainImg").src = src;
     $("#detailPrev").disabled = detailIdx === 0;
     $("#detailNext").disabled = detailIdx >= detailPhotos.length - 1;
