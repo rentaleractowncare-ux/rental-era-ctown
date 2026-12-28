@@ -414,7 +414,8 @@
   const openModal = () => { modal.hidden = false; };
   const closeModal = () => { modal.hidden = true; };
 
-  $("#privacyLink").addEventListener("click", (e) => { e.preventDefault(); openModal(); });
+  const privacyLink = $("#privacyLink");
+  if (privacyLink) privacyLink.addEventListener("click", (e) => { e.preventDefault(); openModal(); });
   $("#privacyClose").addEventListener("click", closeModal);
   modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
