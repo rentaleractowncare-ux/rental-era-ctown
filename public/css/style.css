@@ -95,7 +95,7 @@ h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.25; color: var(--
 .brand-name { white-space: nowrap; }
 .brand-tagline { font-size: .72rem; font-weight: 500; letter-spacing: .02em; color: rgba(255,255,255,.6); }
 .brand em { color: var(--orange); font-style: normal; }
-.brand span { color: var(--gold); }
+.brand-name > span { color: #fff; }
 
 .site-nav ul { display: flex; gap: 1.75rem; align-items: center; }
 .site-nav a { font-weight: 500; color: rgba(255,255,255,.85); transition: color .2s; }
