@@ -41,10 +41,14 @@ router.post("/login", loginLimiter, async (req, res) => {
     expiresIn: "2h"
   });
 
+  // Cross-origin cookie: frontend (Vercel) and backend (Render) are
+  // different domains, so production must use SameSite=None + Secure.
+  // On localhost (http) we keep Lax so the cookie is still saved.
+  const isProd = process.env.NODE_ENV === "production";
   res.cookie("admin_token", token, {
     httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    sameSite: isProd ? "none" : "lax",
+    secure: isProd,
     maxAge: 2 * 60 * 60 * 1000 // 2 hours
   });
 
@@ -53,10 +57,11 @@ router.post("/login", loginLimiter, async (req, res) => {
 
 // POST /api/auth/logout
 router.post("/logout", (req, res) => {
+  const isProd = process.env.NODE_ENV === "production";
   res.clearCookie("admin_token", {
     httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production"
+    sameSite: isProd ? "none" : "lax",
+    secure: isProd
   });
   return res.json({ ok: true });
 });

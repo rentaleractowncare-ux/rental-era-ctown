@@ -1,4 +1,5 @@
 const express = require("express");
+const rateLimit = require("express-rate-limit");
 const requireAuth = require("../middleware/auth");
 const {
   listEnquiries,
@@ -8,6 +9,16 @@ const {
 } = require("../services/db");
 
 const router = express.Router();
+
+// Rate limit public enquiry submission to keep spam out of the database.
+// Max 10 enquiries per IP per 15 minutes.
+const enquiryLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many enquiries. Please try again later." }
+});
 
 const STATUSES = ["New", "Contacted", "Booked", "Closed"];
 
@@ -35,7 +46,7 @@ function sanitizeEnquiry(body) {
 
 // POST /api/enquiries — public. Used by the homepage enquiry form.
 // Only the form data is stored; no visitor PII beyond what they typed.
-router.post("/", async (req, res) => {
+router.post("/", enquiryLimiter, async (req, res) => {
   const { data, errors } = sanitizeEnquiry(req.body);
   if (errors.length) return res.status(400).json({ error: errors.join(", ") });
 

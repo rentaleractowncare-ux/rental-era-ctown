@@ -9,4 +9,4 @@
  *   The frontend code prepends this to every /api/... call, so no
  *   hardcoded localhost / port is needed anywhere.
  */
-window.API_BASE_URL = "";
+window.API_BASE_URL = "https://rental-era-ctown-backend.onrender.com";

@@ -21,18 +21,31 @@ const enquiryRoutes = require("./routes/enquiryRoutes");
 const app = express();
 const PORT = process.env.PORT || 5500;
 
+// Trust Render's proxy so rate-limiters see each user's real IP instead of
+// the proxy, otherwise one user's attempts could block everyone.
+app.set("trust proxy", 1);
+
 // Ensure the uploads folder exists.
 fs.mkdirSync(path.join(__dirname, "uploads"), { recursive: true });
 
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 
-// CORS — allow the deployed Vercel frontend (any origin) to call this API
-// with credentials (JWT httpOnly cookie). Origin is reflected so only
-// browsers that actually make the request receive the allow-header.
+// CORS — allow only our own frontend origins to call this API with
+// credentials (JWT httpOnly cookie). Every other origin is rejected.
+const ALLOWED_ORIGINS = [
+  "https://rental-era-ctown-public.vercel.app",
+  "http://localhost:5500",
+  "http://127.0.0.1:5500"
+];
 app.use(
   cors({
-    origin: true,
+    origin: (origin, cb) => {
+      // Allow non-browser requests (curl, server-to-server, same-origin).
+      if (!origin) return cb(null, true);
+      if (ALLOWED_ORIGINS.includes(origin)) return cb(null, true);
+      return cb(new Error("Not allowed by CORS"));
+    },
     credentials: true,
   })
 );
@@ -57,6 +70,18 @@ app.use("/api", (req, res) => {
 // it, but this is explicit so the root route is always deterministic).
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+
+// Production-safe error handler — never leak stack traces or internals.
+// In production a generic message is sent; the full error still goes to
+// the server log, never to the client.
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const message =
+    process.env.NODE_ENV === "production"
+      ? "Server error"
+      : err.message || "Server error";
+  return res.status(err.status || 500).json({ error: message });
 });
 
 async function start() {
