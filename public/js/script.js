@@ -137,11 +137,22 @@
     return getPhotos(p)[0] || "";
   }
 
+  // Replace a broken image element with the house placeholder so the card
+  // never shows an ugly broken-image icon when a photo fails to load.
+  function imgFallback(imgEl) {
+    if (!imgEl || !imgEl.parentNode) return;
+    const fallback = document.createElement("div");
+    fallback.className = "media-fallback";
+    fallback.setAttribute("aria-hidden", "true");
+    fallback.textContent = "🏠";
+    imgEl.parentNode.replaceChild(fallback, imgEl);
+  }
+
   function buildCard(p) {
     const photos = getPhotos(p);
     const cover = mediaUrl(photos[0] || "");
     const mediaImg = cover
-      ? `<img src="${escapeHtml(cover)}" alt="${escapeHtml(p.title)}" loading="lazy" />`
+      ? `<img src="${escapeHtml(cover)}" alt="${escapeHtml(p.title)}" loading="lazy" onerror="this.classList.add('media-broken')" />`
       : `<div class="media-fallback" aria-hidden="true">🏠</div>`;
 
     const status = p.available
@@ -207,10 +218,17 @@
     if (state.category) filtered = filtered.filter((p) => p.category === state.category);
 
     if (state.budget !== "all") {
-      const limit = Number(state.budget);
-      filtered = state.budget === "14000"
-        ? filtered.filter((p) => p.rent >= limit)
-        : filtered.filter((p) => p.rent <= limit);
+      const key = String(state.budget);
+      if (key.endsWith("+")) {
+        const min = Number(key.slice(0, -1));
+        filtered = filtered.filter((p) => p.rent >= min);
+      } else if (key.includes("-")) {
+        const [lo, hi] = key.split("-").map(Number);
+        filtered = filtered.filter((p) => p.rent >= lo && p.rent <= hi);
+      } else {
+        const limit = Number(key);
+        filtered = filtered.filter((p) => p.rent <= limit);
+      }
     }
 
     if (state.query) {
@@ -254,13 +272,16 @@
     const el = $("#detailThumbs");
     el.innerHTML = detailPhotos.map((src, i) => `
       <button type="button" class="d-thumb ${i === detailIdx ? "is-active" : ""}" data-idx="${i}">
-        <img src="${escapeHtml(mediaUrl(src))}" alt="Thumbnail ${i + 1}" loading="lazy" />
+        <img src="${escapeHtml(mediaUrl(src))}" alt="Thumbnail ${i + 1}" loading="lazy" onerror="this.classList.add('media-broken')" />
       </button>`).join("");
   }
 
   function showDetailPhoto() {
     const src = mediaUrl(detailPhotos[detailIdx] || "");
-    $("#detailMainImg").src = src;
+    const mainImg = $("#detailMainImg");
+    mainImg.src = src;
+    mainImg.classList.remove("media-broken");
+    mainImg.onerror = () => mainImg.classList.add("media-broken");
     $("#detailPrev").disabled = detailIdx === 0;
     $("#detailNext").disabled = detailIdx >= detailPhotos.length - 1;
     renderDetailThumbs();
@@ -292,12 +313,30 @@
     showDetailPhoto();
     detailModal.hidden = false;
     document.body.style.overflow = "hidden";
+
+    // Remember the page scroll position so closing returns to it.
+    detailScrollY = window.scrollY;
+    // Push a state so Android / browser back closes the modal instead of
+    // leaving the site (the popstate handler below pops it).
+    history.pushState({ detailOpen: true }, "");
   }
 
+  let detailScrollY = 0;
+
   function closeDetail() {
+    if (detailModal.hidden) return;
     detailModal.hidden = true;
     document.body.style.overflow = "";
+    if (typeof detailScrollY === "number") {
+      window.scrollTo(0, detailScrollY);
+    }
   }
+
+  // Android / browser back while the detail modal is open -> close the modal
+  // and return to the saved scroll position instead of navigating away.
+  window.addEventListener("popstate", () => {
+    if (!detailModal.hidden) closeDetail();
+  });
 
   $("#detailClose").addEventListener("click", closeDetail);
   $("#detailPrev").addEventListener("click", () => { if (detailIdx > 0) { detailIdx--; showDetailPhoto(); } });
