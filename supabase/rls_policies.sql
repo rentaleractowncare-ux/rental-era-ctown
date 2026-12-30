@@ -6,8 +6,8 @@
 -- Express API, so neither the `anon` nor the `authenticated`
 -- Supabase roles need any access to these tables.
 --
--- Run this ONCE in the Supabase SQL Editor
--- (Dashboard → SQL → New query → Run). Idempotent.
+-- Run this in the Supabase SQL Editor
+-- (Dashboard → SQL → New query → Run). Safe to rerun.
 -- ============================================================
 
 -- 1) Enable RLS on all three tables.
@@ -24,17 +24,22 @@ revoke all on public.admins from anon, authenticated;
 -- 3) Keep full access for the service role (used by the backend).
 grant all on public.properties to service_role;
 grant all on public.enquiries to service_role;
+grant all on public.admins to service_role;
 
 -- 4) Explicit policies for the service role (belt-and-braces;
---    the service role bypasses RLS anyway).
+--    the service role bypasses RLS anyway). Drop first so this script
+--    can be rerun without failing when a policy already exists.
+drop policy if exists properties_service_role_all on public.properties;
 create policy properties_service_role_all
   on public.properties for all to service_role
   using (true) with check (true);
 
+drop policy if exists enquiries_service_role_all on public.enquiries;
 create policy enquiries_service_role_all
   on public.enquiries for all to service_role
   using (true) with check (true);
 
+drop policy if exists admins_service_role_all on public.admins;
 create policy admins_service_role_all
   on public.admins for all to service_role
   using (true) with check (true);
