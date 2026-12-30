@@ -1,6 +1,12 @@
 // Creates (or updates) the first admin from values in .env.
 // Usage: npm run seed
-require("dotenv").config();
+//
+// Uses the SAME env file resolution as server.js so the seeded password always
+// matches what the running server compares against.
+const path = require("path");
+const fs = require("fs");
+const envFile = fs.existsSync(path.join(__dirname, ".env")) ? ".env" : ".env.txt";
+require("dotenv").config({ path: path.join(__dirname, envFile) });
 
 const bcrypt = require("bcryptjs");
 const { findAdminByUsername, upsertAdmin } = require("./services/db");

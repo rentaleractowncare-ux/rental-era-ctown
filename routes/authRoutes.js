@@ -7,6 +7,22 @@ const requireAuth = require("../middleware/auth");
 
 const router = express.Router();
 
+// Cookie options that work both locally (http) and in production behind a
+// proxy (Vercel frontend -> Render backend). Instead of trusting NODE_ENV,
+// we detect the actual request scheme: an HTTPS request (Render always is)
+// needs SameSite=None + Secure, otherwise the browser DROPS the cookie on the
+// cross-site XHR and the login appears to fail with "Unauthorized".
+function cookieOptions(req) {
+  const viaProxy = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim();
+  const isHttps = req.secure || viaProxy === "https";
+  return {
+    httpOnly: true,
+    sameSite: isHttps ? "none" : "lax",
+    secure: isHttps,
+    path: "/"
+  };
+}
+
 // Rate limit login to slow down brute-force attempts.
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
@@ -37,18 +53,18 @@ router.post("/login", loginLimiter, async (req, res) => {
     return res.status(401).json({ error: "Invalid credentials" });
   }
 
+  // Fail loudly (and clearly) if the server is not configured.
+  if (!process.env.JWT_SECRET) {
+    console.error("JWT_SECRET is missing — set it in the environment.");
+    return res.status(500).json({ error: "Server not configured: JWT_SECRET missing" });
+  }
+
   const token = jwt.sign({ sub: String(admin.id) }, process.env.JWT_SECRET, {
     expiresIn: "2h"
   });
 
-  // Cross-origin cookie: frontend (Vercel) and backend (Render) are
-  // different domains, so production must use SameSite=None + Secure.
-  // On localhost (http) we keep Lax so the cookie is still saved.
-  const isProd = process.env.NODE_ENV === "production";
   res.cookie("admin_token", token, {
-    httpOnly: true,
-    sameSite: isProd ? "none" : "lax",
-    secure: isProd,
+    ...cookieOptions(req),
     maxAge: 2 * 60 * 60 * 1000 // 2 hours
   });
 
@@ -57,12 +73,9 @@ router.post("/login", loginLimiter, async (req, res) => {
 
 // POST /api/auth/logout
 router.post("/logout", (req, res) => {
-  const isProd = process.env.NODE_ENV === "production";
-  res.clearCookie("admin_token", {
-    httpOnly: true,
-    sameSite: isProd ? "none" : "lax",
-    secure: isProd
-  });
+  // Options must match the ones used when setting the cookie, otherwise the
+  // browser keeps the old one.
+  res.clearCookie("admin_token", cookieOptions(req));
   return res.json({ ok: true });
 });
 
