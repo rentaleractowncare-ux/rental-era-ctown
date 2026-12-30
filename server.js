@@ -40,6 +40,7 @@ const configuredOrigins = process.env.ALLOWED_ORIGINS
   : [
       "https://rental-era-ctown-public.vercel.app",
       "https://rental-era-ctown.vercel.app",
+      "https://rental-era-ctown-w6ja.vercel.app",
       "http://localhost:5500",
       "http://127.0.0.1:5500"
     ];
