@@ -32,18 +32,27 @@ app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 
 // CORS — allow only our own frontend origins to call this API with
-// credentials (JWT httpOnly cookie). Every other origin is rejected.
-const ALLOWED_ORIGINS = [
-  "https://rental-era-ctown-public.vercel.app",
-  "http://localhost:5500",
-  "http://127.0.0.1:5500"
-];
+// credentials (JWT httpOnly cookie). ALLOWED_ORIGINS is a comma-separated
+// list of frontend origins; Render's own origin is always allowed for its
+// same-origin admin page.
+const configuredOrigins = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(",").map((origin) => origin.trim()).filter(Boolean)
+  : [
+      "https://rental-era-ctown-public.vercel.app",
+      "https://rental-era-ctown.vercel.app",
+      "http://localhost:5500",
+      "http://127.0.0.1:5500"
+    ];
+const ALLOWED_ORIGINS = new Set([
+  ...configuredOrigins,
+  "https://rental-era-ctown-backend.onrender.com"
+]);
 app.use(
   cors({
     origin: (origin, cb) => {
       // Allow non-browser requests (curl, server-to-server, same-origin).
       if (!origin) return cb(null, true);
-      if (ALLOWED_ORIGINS.includes(origin)) return cb(null, true);
+      if (ALLOWED_ORIGINS.has(origin)) return cb(null, true);
       return cb(new Error("Not allowed by CORS"));
     },
     credentials: true,

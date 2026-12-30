@@ -7,6 +7,10 @@ const requireAuth = require("../middleware/auth");
 
 const router = express.Router();
 
+if (!process.env.JWT_SECRET || !process.env.JWT_SECRET.trim()) {
+  throw new Error("Startup failed: JWT_SECRET environment variable is required.");
+}
+
 // Cookie options that work both locally (http) and in production behind a
 // proxy (Vercel frontend -> Render backend). Instead of trusting NODE_ENV,
 // we detect the actual request scheme: an HTTPS request (Render always is)
@@ -34,41 +38,35 @@ const loginLimiter = rateLimit({
 
 // POST /api/auth/login
 router.post("/login", loginLimiter, async (req, res) => {
-  const username = String(req.body.username || "").trim().slice(0, 64);
-  const password = String(req.body.password || "");
+  const body = req.body || {};
+  const username = String(body.username || "").trim().slice(0, 64);
+  const password = String(body.password || "");
 
   if (!username || !password) {
     return res.status(400).json({ error: "Username and password are required" });
   }
 
-  let admin;
   try {
-    admin = await findAdminByUsername(username);
+    const admin = await findAdminByUsername(username);
+    const valid = admin && (await bcrypt.compare(password, admin.password_hash));
+    if (!valid) {
+      return res.status(401).json({ error: "Invalid credentials" });
+    }
+
+    const token = jwt.sign({ sub: String(admin.id) }, process.env.JWT_SECRET, {
+      expiresIn: "2h"
+    });
+
+    res.cookie("admin_token", token, {
+      ...cookieOptions(req),
+      maxAge: 2 * 60 * 60 * 1000 // 2 hours
+    });
+
+    return res.json({ ok: true });
   } catch (e) {
+    console.error("Admin login failed due to a server-side error.");
     return res.status(500).json({ error: "Server error" });
   }
-
-  const valid = admin && (await bcrypt.compare(password, admin.password_hash));
-  if (!valid) {
-    return res.status(401).json({ error: "Invalid credentials" });
-  }
-
-  // Fail loudly (and clearly) if the server is not configured.
-  if (!process.env.JWT_SECRET) {
-    console.error("JWT_SECRET is missing — set it in the environment.");
-    return res.status(500).json({ error: "Server not configured: JWT_SECRET missing" });
-  }
-
-  const token = jwt.sign({ sub: String(admin.id) }, process.env.JWT_SECRET, {
-    expiresIn: "2h"
-  });
-
-  res.cookie("admin_token", token, {
-    ...cookieOptions(req),
-    maxAge: 2 * 60 * 60 * 1000 // 2 hours
-  });
-
-  return res.json({ ok: true });
 });
 
 // POST /api/auth/logout
